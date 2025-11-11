@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>AVİS Filo Kiralama - Fatura (A4)</title>
+<style>
+  :root{--page-bg:#f6f7f9;--panel-bg:#ffffff;--muted:#6b7280;--accent:#b91c1c}
+  html,body{height:100%;margin:0;background:var(--page-bg);font-family:Arial, Helvetica, sans-serif;color:#111}
+  .wrap{width:210mm;margin:18px auto;padding:12mm;box-sizing:border-box}
+  .invoice{background:var(--panel-bg);padding:14mm;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,0.08);min-height:269mm;box-sizing:border-box}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  header .center{flex:1;text-align:center}
+  header img.logo{max-width:110px;height:auto}
+  header img.center-img{max-width:220px;height:auto;display:block;margin:0 auto}
+  h1.title{margin:6px 0 2px 0;font-size:16px;letter-spacing:1px}
+  .sub{font-size:12px;color:var(--muted)}
+  .meta{font-size:12px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
+  .box{background:#fbfbfb;border:1px solid #eee;padding:10px;border-radius:6px}
+  label.small{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+  input[type="text"], input[type="number"], input[type="date"], textarea {
+    display:block;width:100%;padding:8px;border-radius:4px;border:1px solid #ccc;background:#fff;font-size:14px;box-sizing:border-box;
+  }
+  select{width:100%;padding:8px;border-radius:4px;border:1px solid #ccc;background:#fff;font-size:14px;box-sizing:border-box}
+  table{width:100%;border-collapse:collapse;margin-top:10px}
+  th,td{padding:8px;border-bottom:1px solid #eee;text-align:left;font-size:13px}
+  tfoot td{border-top:2px solid #eee}
+  .right{text-align:right}
+  .total{color:var(--accent);font-weight:800;font-size:18px}
+  .controls{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+  button{padding:8px 12px;border-radius:6px;border:none;cursor:pointer;background:#111;color:#fff}
+  button.secondary{background:#6b7280}
+  @media print{body{background:#fff}.wrap{margin:0;padding:0}.invoice{box-shadow:none;border-radius:0;padding:12mm}.no-print{display:none}}
+  .muted{color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="invoice" id="invoice">
+
+    <div class="no-print controls" style="margin-bottom:8px">
+      <button onclick="calculateAndShow()">Hesapla</button>
+      <button class="secondary" onclick="window.print()">Yazdır / PDF</button>
+    </div>
+
+    <header>
+      <div style="width:140px;text-align:left">
+        <img src="avis.jpg" alt="logo" class="logo" style="float:right;">
+      </div>
+
+      <div class="center">
+        <img src="avis2.jpg" alt="center" class="center-img">
+        <h1 class="title">AVİS FİLO KİRALAMA FATURASI</h1>
+        <div class="sub">Resmî belge / Hizmet dökümü</div>
+      </div>
+
+      <div style="width:140px;text-align:right">
+        <div class="meta">
+          <div><strong>Fatura No:</strong> <span contenteditable="true" id="reservation">#107543</span></div>
+          <div class="muted">Tarih: <input type="date" id="date" value="2025-11-06" /></div>
+        </div>
+      </div>
+    </header>
+
+    <section style="margin-top:12px">
+      <div class="grid">
+        <div class="box">
+          <div class="section-title">Müşteri Bilgileri</div>
+          <label class="small">Ad Soyad</label>
+          <div class="value editable" contenteditable="true" id="customer_name">Ali Çaylı</div>
+
+          <label class="small" style="margin-top:8px">Teslimat Türü</label>
+          <select id="delivery_select">
+            <option>VALE TESLİMATI</option>
+            <option>ŞUBEDE TESLİM</option>
+            <option>KAPIDA TESLİM</option>
+          </select>
+        </div>
+
+        <div class="box">
+          <div class="section-title">Araç Bilgileri</div>
+          <label class="small">Araç Marka</label>
+          <div contenteditable="true" id="car_brand" class="value editable">Ford</div>
+          <label class="small">Araç Model</label>
+          <div contenteditable="true" id="car_model" class="value editable">Tourneo - 2024</div>
+          <label class="small">Ek Bilgi</label>
+          <div contenteditable="true" id="car_extra" class="value editable">Otomatik / Dizel</div>
+        </div>
+      </div>
+    </section>
+
+    <section style="margin-top:14px">
+      <div class="grid">
+        <div class="box">
+          <div class="section-title">Kiralama Tarihleri</div>
+          <label class="small">Başlangıç Tarihi</label>
+          <input id="start" type="date" value="2025-12-01" />
+          <label class="small" style="margin-top:8px">Bitiş Tarihi</label>
+          <input id="end" type="date" value="2026-01-01" />
+          <label class="small" style="margin-top:8px">Toplam Gün</label>
+          <input id="days" type="number" readonly />
+        </div>
+
+        <div class="box">
+          <div class="section-title">Kiralama Bilgileri</div>
+          <label class="small">Günlük Ücret (₺)</label>
+          <input id="daily" type="number" value="1000" />
+
+          <label class="small" style="margin-top:8px">Depozito (₺)</label>
+          <input id="deposit" type="number" value="5000" />
+
+          <label class="small" style="margin-top:8px">KDV Oranı (%)</label>
+          <input id="vat" type="number" value="20" />
+        </div>
+      </div>
+    </section>
+
+    <section style="margin-top:14px">
+      <table>
+        <thead>
+          <tr>
+            <th>Açıklama</th>
+            <th class="right">Tutar</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Kiralama Bedeli (Günlük × Gün)</td><td class="right" id="rent_view">0,00 ₺</td></tr>
+          <tr><td>Depozito</td><td class="right" id="dep_view">0,00 ₺</td></tr>
+          <tr><td>KDV Tutarı</td><td class="right" id="vat_view">0,00 ₺</td></tr>
+        </tbody>
+        <tfoot>
+          <tr><td class="right muted">KDV Hariç Toplam</td><td class="right" id="sub_view">0,00 ₺</td></tr>
+          <tr><td class="right muted">KDV Dahil Toplam</td><td class="right total" id="total_view">0,00 ₺</td></tr>
+        </tfoot>
+      </table>
+    </section>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px">
+      <div class="muted">
+        Bu belge AVIS Rent A Car tarafından elektronik ortamda düzenlenmiştir.  
+        Resmî e-Fatura olarak kabul edilir ve 509 Sıra No’lu Vergi Usul Kanunu Genel Tebliği’ne göre arşivlenmektedir.  
+        Bilgilerin doğruluğu, düzenleyen ve alıcı tarafın beyanına dayanmaktadır.
+      </div>
+      <div style="text-align:right">
+        <strong>AVİS</strong><br>
+        <span class="muted">AVİS Filo Kiralama</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function formatTR(n){
+  var num = Number(n || 0);
+  var s = (Math.round((num + Number.EPSILON) * 100) / 100).toFixed(2);
+  var parts = s.split('.');
+  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return parts.join(',') + ' ₺';
+}
+
+function calculateDays(){
+  var start = new Date(document.getElementById('start').value);
+  var end = new Date(document.getElementById('end').value);
+  if (isNaN(start) || isNaN(end) || end < start) return 0;
+  var diff = Math.ceil((end - start) / (1000*60*60*24));
+  return diff;
+}
+
+function calculateAndShow(){
+  var days = calculateDays();
+  document.getElementById('days').value = days;
+
+  var daily = Number(document.getElementById('daily').value) || 0;
+  var deposit = Number(document.getElementById('deposit').value) || 0;
+  var vatRate = Number(document.getElementById('vat').value) || 0;
+
+  var rent = daily * days;
+  var vatAmount = rent * (vatRate / 100);
+  var subTotal = rent + deposit;
+  var total = subTotal + vatAmount;
+
+  document.getElementById('rent_view').textContent = formatTR(rent);
+  document.getElementById('dep_view').textContent = formatTR(deposit);
+  document.getElementById('vat_view').textContent = formatTR(vatAmount);
+  document.getElementById('sub_view').textContent = formatTR(subTotal);
+  document.getElementById('total_view').textContent = formatTR(total);
+}
+
+// canlı hesaplama
+document.querySelectorAll('input').forEach(el=>{
+  el.addEventListener('input', calculateAndShow);
+  el.addEventListener('change', calculateAndShow);
+});
+
+document.addEventListener('DOMContentLoaded', calculateAndShow);
+</script>
+</body>
+</html>
